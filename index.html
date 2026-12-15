@@ -122,4 +122,55 @@ apps.push(['family6','💞','感情与家庭']);
 function familyPanel6(n){let b=bond6(n),stage=b.stage;let buttons=[['flirt','试探好感'],['date0','咖啡约会 ¥88'],['date1','晚餐约会 ¥420'],['date2','公园散步 ¥30'],['date3','看电影 ¥160']];if(['朋友','暧昧','前任'].includes(stage))buttons.push(['confess','正式告白']);if(b.jealous>0)buttons.push(['reassure','沟通与安抚']);if(stage==='恋爱')buttons.push(['live','商量同居']);if(['恋爱','同居'].includes(stage))buttons.push(['propose','求婚 ¥6,800']);if(stage==='订婚')buttons.push(['marry','登记与婚礼 ¥30,000']);if(stage==='已婚')buttons.push(['child','共同计划生育 ¥20,000']);if(b.cohabit)buttons.push(['home','共同家庭生活 ¥100']);if(['暧昧','恋爱','同居','订婚','已婚'].includes(stage))buttons.push(['break',stage==='已婚'?'结束婚姻':'分手']);return `<div class="row"><b>💞 ${esc(n)} · ${stage}</b><p>信任 ${b.trust}/100 · 吃醋 ${b.jealous}/100 · 约会 ${b.dates} 次 · 交往 ${b.days} 天</p>${buttons.map(([k,t])=>`<button onclick="familyTalk('${n}','${k}')">${t}</button>`).join('')}<p>关系发展取决于熟悉度、信任、约会次数和相处时间。</p></div>`;}
 render=function(){familyBaseRender();if(!s.name||s.stage<5)return;let partner=partner6();world.insertAdjacentHTML('afterbegin',`<div class="row"><button class="gold" onclick="go('family6')">💞 感情与家庭</button> ${partner?esc(partner)+' · '+bond6(partner).stage:'单身'} · ${family.children.length}个孩子</div>`);if(app==='contacts'&&chatName&&isFriend(chatName))$('screen').insertAdjacentHTML('beforeend',familyPanel6(chatName));if(app==='family6'){let out=homeBack+'<h2>感情与家庭</h2><p>伴侣：'+(partner?esc(partner)+' · '+bond6(partner).stage:'暂无')+'</p>';if(family.plan)out+='<div class="row">正在准备迎接孩子 · 预计还有 '+Math.max(0,family.plan.due-s.day)+' 天</div>';out+='<h3>我的关系</h3>'+(soc.friends.map(n=>`<div class="row"><b>${esc(n)} · ${bond6(n).stage}</b><p>熟悉度 ${s.npcs[n]||0}</p><button onclick="openChat('${n}')">私聊</button></div>`+familyPanel6(n)).join('')||'<p>先去城市探索、认识朋友并添加好友。</p>');out+='<h3>孩子</h3>'+ (family.children.map((c,i)=>`<div class="row"><b>${esc(c.name)}</b><p>年龄 ${Math.floor((s.day-c.born)/365)} 岁 · 照顾度 ${c.care} · 另一位家长 ${esc(c.parent)}</p><button onclick="renameChild6(${i})">取名</button><button onclick="childCare6(${i},0)">照顾 ¥80</button><button onclick="childCare6(${i},1)">体检 ¥300</button><button onclick="childCare6(${i},2)">陪伴</button></div>`).join('')||'<p>暂无孩子</p>');out+='<h3>家庭故事</h3>'+family.history.slice(0,15).map(t=>'<p>'+esc(t)+'</p>').join('');$('screen').innerHTML=out;}save();};
 render();
-</script></html>
+</script>
+<script>
+(()=>{
+const languages=[['zh-CN','简体中文'],['ko','한국어'],['ja','日本語'],['en','English']];
+const copy={
+'zh-CN':['选择游戏语言','请选择你希望使用的语言。','继续','在故事开始之前','这一次，你想以怎样的身份生活？','希望别人怎么称呼你？','姓名、昵称都可以','性别','故事开始的城市','开启故事 →','女性','男性','非二元 / 其他','不透露','修改语言','游戏目前以中文为主；其他语言已支持角色创建及开场剧情。','中国','韩国','日本','新加坡','美国','法国','泰国'],
+en:['Choose your language','Select the language you want to use.','Continue','Before the story begins','Who would you like to be in this life?','What should people call you?','Name or nickname','Gender','Starting city','Begin story →','Female','Male','Non-binary / Other','Prefer not to say','Change language','Character creation and opening story are localized; later gameplay is currently in Chinese.','China','South Korea','Japan','Singapore','United States','France','Thailand'],
+ko:['게임 언어 선택','사용할 언어를 선택하세요.','계속','이야기가 시작되기 전에','이번에는 어떤 삶을 살아보고 싶나요?','어떻게 불러드릴까요?','이름 또는 별명','성별','시작 도시','이야기 시작 →','여성','남성','논바이너리 / 기타','공개하지 않음','언어 변경','캐릭터 생성과 도입부는 번역되며 이후 게임은 현재 중국어로 제공됩니다.','중국','한국','일본','싱가포르','미국','프랑스','태국'],
+ja:['ゲームの言語を選択','使用する言語を選んでください。','次へ','物語が始まる前に','今回はどんな人生を送りたいですか？','何と呼ばれたいですか？','名前またはニックネーム','性別','開始都市','物語を始める →','女性','男性','ノンバイナリー / その他','回答しない','言語を変更','キャラクター作成と序章は翻訳済みです。その後のゲームは現在中国語です。','中国','韓国','日本','シンガポール','アメリカ','フランス','タイ']};
+const cityNames={
+'zh-CN':cities,
+en:['Shanghai','Beijing','Chengdu','Seoul','Tokyo','Singapore','Paris','New York','Bangkok'],
+ko:['상하이','베이징','청두','서울','도쿄','싱가포르','파리','뉴욕','방콕'],
+ja:['上海','北京','成都','ソウル','東京','シンガポール','パリ','ニューヨーク','バンコク']};
+const groups=[[16,[0,1,2]],[17,[3]],[18,[4]],[19,[5]],[20,[7]],[21,[6]],[22,[8]]];
+const creator=$('creator'), form=$('profileForm');
+const picker=document.createElement('section');picker.id='languagePicker';picker.className='card';picker.style.cssText='max-width:650px;margin:40px auto;padding:28px';
+picker.innerHTML='<small>AFTER JACKPOT</small><h1 id="langHeading">选择游戏语言 / Language</h1><p id="langDescription">请选择游戏语言 · Select your language</p><div id="langOptions" class="places"></div><p id="langNotice"></p>';
+creator.before(picker);
+let selected=s.language||'zh-CN';
+let confirmed=!!s.language||!!s.name;
+if(s.name&&!s.language)s.language='zh-CN';
+function localizeCreator(){
+const t=copy[selected];document.documentElement.lang=selected;
+creator.querySelector('small').textContent='NEW LIFE';
+creator.querySelector('h1').textContent=t[3];creator.querySelector('p').textContent=t[4];
+const labels=form.querySelectorAll('label');[5,7,8].forEach((k,i)=>labels[i].textContent=t[k]);
+$('playerName').placeholder=t[6];form.querySelector('button.gold').textContent=t[9];
+const genders=['女性','男性','非二元 / 其他','不透露'];const gender=$('gender');let g=gender.value;gender.replaceChildren(...genders.map((v,i)=>new Option(t[10+i],v)));if(genders.includes(g))gender.value=g;
+const origin=$('origin');let c=origin.value;origin.replaceChildren();groups.forEach(([k,indices])=>{const group=document.createElement('optgroup');group.label=t[k];indices.forEach(i=>group.append(new Option(cityNames[selected][i],cities[i])));origin.append(group)});if(cities.includes(c))origin.value=c;
+$('changeLanguage').textContent=t[14];$('creatorNotice').textContent=t[15];
+}
+const change=document.createElement('button');change.type='button';change.id='changeLanguage';change.style.marginTop='12px';creator.append(change);
+const notice=document.createElement('p');notice.id='creatorNotice';creator.append(notice);
+change.onclick=()=>{confirmed=false;render()};
+languages.forEach(([code,label])=>{let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{selected=code;s.language=code;confirmed=true;save();render()};$('langOptions').append(b)});
+const oldSubmit=form.onsubmit;form.onsubmit=e=>{s.language=selected;const c=$('origin').value;city5=c;Object.keys(people).slice(0,5).forEach(n=>people[n].city=c);oldSubmit(e);save()};
+const storyTranslations={
+en:[['An ordinary day','You are 25, working in {city}. Another work message arrives at six. On the subway home, you think about next month’s rent.','Leave the station'],['The corner shop','You enter a small shop. The clerk offers a scratch card. You choose one and sit down.','Take out the ticket'],['A life-changing ticket','Scratch the gray area to reveal your prize.','Reveal ticket'],['Grand prize!','You stare at the numbers, hands trembling. Keep the ticket safe and check the claim process.','Go to the prize center'],['Prize center','You bring your ID and ticket. Staff verify your details and bank account. This is a fictional simplified process.','Confirm identity and ticket'],['Prize settlement','Gross prize: CNY 10,000,000. Simulated tax (20%): CNY 2,000,000. Net prize: CNY 8,000,000.','Confirm tax and claim'],['Bank notification','Your account has received CNY 8,000,000. You stand in the street, stunned.','Begin your new life']],
+ko:[['평범한 하루','당신은 25세, {city}에서 일합니다. 저녁 6시에도 업무 메시지가 옵니다. 지하철에서 다음 달 월세를 생각합니다.','역에서 나오기'],['길모퉁이 가게','가게에 들어서자 직원이 즉석복권을 권합니다. 한 장을 골라 자리에 앉습니다.','복권 꺼내기'],['인생을 바꿀 복권','회색 부분을 긁어 당첨 결과를 확인하세요.','당첨 확인'],['특등 당첨!','숫자를 보는 순간 손이 떨립니다. 복권을 잘 보관하고 수령 절차를 확인합니다.','당첨금 수령 센터로'],['당첨금 수령 센터','신분증과 복권을 제출하고 계좌 정보를 확인합니다. 가상의 간소화된 절차입니다.','본인 및 복권 확인'],['당첨금 정산','세전 1,000만 위안. 가상 세금 20%인 200만 위안. 실수령 800만 위안.','세금 확인 및 수령'],['은행 입금 알림','계좌에 800만 위안이 입금되었습니다. 거리에서 한동안 멍하니 서 있습니다.','새 인생 시작']],
+ja:[['普通の一日','あなたは25歳、{city}で働いています。午後6時、また仕事の連絡が届きます。帰りの地下鉄で来月の家賃を考えます。','駅を出る'],['街角のお店','店員にスクラッチくじを勧められ、一枚選んで席に座ります。','くじを取り出す'],['人生を変えるくじ','灰色の部分を削って当選結果を確認しましょう。','結果を見る'],['特等当選！','数字を見て手が震えます。くじを保管し、受取方法を確認します。','当選金受取所へ'],['当選金受取所','身分証とくじを提出し、口座を確認します。架空の簡略化された手続きです。','本人とくじを確認'],['当選金の精算','税引前1,000万元。架空の税金20%、200万元。受取額800万元。','税金を確認して受け取る'],['銀行の入金通知','口座に800万元が入金されました。街頭でしばらく立ち尽くします。','新しい人生を始める']]};
+const prev=render;
+render=function(){prev();picker.classList.toggle('hide',confirmed||!!s.name);if(!s.name){creator.classList.toggle('hide',!confirmed);main.classList.add('hide');if(confirmed)localizeCreator();return}
+document.documentElement.lang=selected;
+if(s.stage<5){$('date').textContent=cityNames[selected][cities.indexOf(s.city)]||s.city;
+if(selected!=='zh-CN'){let idx=s.stage===0?Math.min(s.opening||0,2):s.stage+2;let a=storyTranslations[selected][idx];$('headline').textContent=a[0];$('story').textContent=a[1].replace('{city}',cityNames[selected][cities.indexOf(s.city)]||s.city);$('next').textContent=a[2];$('screen').textContent=copy[selected][15];}
+}
+};
+render();
+})();
+</script>
+</html>
